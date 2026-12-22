@@ -1,0 +1,28 @@
+{
+  "name": "gh-backup",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true, // GitHub needs a URL for the webhook; it is HMAC-verified, everything else 404s
+  "preview_urls": false,
+  "triggers": { "crons": ["0 * * * *"] },
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "gh-backup" }],
+  "artifacts": [{ "binding": "ARTIFACTS", "namespace": "gh-backup" }],
+  "queues": {
+    "producers": [{ "binding": "QUEUE", "queue": "gh-backup" }],
+    "consumers": [{ "queue": "gh-backup", "max_batch_size": 1, "max_concurrency": 5, "max_retries": 3 }]
+  },
+  // One running job per repository+kind, organization and account (src/index.ts)
+  "durable_objects": { "bindings": [{ "name": "LOCKS", "class_name": "Lock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lock"] }],
+  "limits": { "cpu_ms": 300000 },
+  "observability": { "enabled": true },
+  // Secrets: APP_PRIVATE_KEY, APP_CLIENT_SECRET, WEBHOOK_SECRET, FORGE_TOKEN, optional CLASSIC_TOKEN (see README)
+  "vars": {
+    "EXPORT_LAYOUT": "trees-v2",
+    "APP_ID": "",
+    "APP_CLIENT_ID": "",
+    "FORGE_ORIGIN": "",
+    "FORGE_OWNER": "",
+    "FORGE_OWNER_TYPE": "user"
+  }
+}

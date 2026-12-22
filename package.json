@@ -1,0 +1,22 @@
+{
+  "name": "gh-backup",
+  "version": "0.1.0",
+  "description": "GitHub backups to Cloudflare Artifacts and R2",
+  "scripts": {
+    "test": "UNIT_ONLY=1 node test.ts && node scripts/test-export-verification.ts && node scripts/test-legacy-cleanup.ts",
+    "deploy": "wrangler deploy",
+    "link-github": "node scripts/link-github.ts",
+    "check": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261014.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.150.0"
+  },
+  "dependencies": {
+    "pako": "^2.2.0"
+  },
+  "private": true
+}
